@@ -1,0 +1,248 @@
+{% include 'adminheader.html' %}
+
+<main>
+  <section class="users-section">
+    <div class="card-container">
+      <div class="card-header">
+        <h2>Valid (Genuine) Users</h2>
+        <p class="user-count">Total Users: <strong>{{ users|length }}</strong></p>
+      </div>
+
+      {% if users %}
+        {% for u in users %}
+        <div class="user-card">
+          <!-- Left: Photo -->
+          <div class="user-photo-container">
+            {% if u.photo %}
+              <img src="{{ url_for('static', filename='uploads/' + u.photo) }}" alt="User Photo" class="user-photo">
+            {% else %}
+              <img src="{{ url_for('static', filename='default.png') }}" alt="No Photo" class="user-photo">
+            {% endif %}
+          </div>
+
+          <!-- Middle: Details -->
+          <div class="user-details">
+            <h3>{{ u.fname }} {{ u.lname }}</h3>
+            <p><strong>Username:</strong> {{ u.username }}</p>
+            <p><strong>Email:</strong> {{ u.email }}</p>
+            <p><strong>Phone:</strong> {{ u.phone }}</p>
+            <p><strong>Gender:</strong> {{ u.gender }}</p>
+            <p><strong>DOB:</strong> {{ u.dob }}</p>
+            <p><strong>Status:</strong> 
+              {% if u.user_status.lower() == 'blocked' %}
+                <span class="status-blocked">Blocked</span>
+              {% else %}
+                <span class="status-active">Active</span>
+              {% endif %}
+            </p>
+            <p><strong>Registered On:</strong> {{ u.date_time_reg }}</p>
+          </div>
+
+          <!-- Right: Actions -->
+          <div class="user-actions">
+            <div class="btn-group">
+              {% if u.user_status.lower() == 'blocked' %}
+                <a href="{{ url_for('admin.unblock_user', login_id=u.login_id) }}" class="btn btn-success">
+                  <i class="fa-solid fa-unlock"></i> Unblock
+                </a>
+              {% else %}
+                <a href="{{ url_for('admin.block_user', login_id=u.login_id) }}" class="btn btn-warning">
+                  <i class="fa-solid fa-lock"></i> Block
+                </a>
+              {% endif %}
+              <a href="{{ url_for('admin.delete_user', login_id=u.login_id) }}"
+                 onclick="return confirm('Are you sure you want to delete this user?')"
+                 class="btn btn-danger btn-icon">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="no-users">No valid users found.</p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+
+<!-- ================= CSS ================= -->
+<style>
+  main {
+    padding: 40px;
+    background-color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .card-header {
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  .card-header h2 {
+    color: #1e293b;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .user-count {
+    font-size: 1rem;
+    color: #334155;
+    margin-top: 8px;
+  }
+
+  /* Each user card */
+  .user-card {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    background: #fff;
+    border: 2px solid #000;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    width: 100%;
+    max-width: 1250px;
+    margin-left: auto;
+    margin-right: auto;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Left photo - vertically centered */
+  .user-photo-container {
+    flex: 0 0 170px;
+    display: flex;
+    align-items: center; /* ✅ centers vertically */
+    justify-content: center; /* ✅ centers horizontally */
+  }
+
+  .user-photo {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    object-fit: cover;
+   
+  }
+
+  /* Middle details */
+  .user-details {
+    flex: 1;
+    padding: 0 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .user-details h3 {
+    color: #1e293b;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .user-details p {
+    margin: 5px 0;
+    font-size: 0.95rem;
+    color: #334155;
+  }
+
+  .status-active {
+    color: #16a34a;
+    font-weight: 600;
+  }
+
+  .status-blocked {
+    color: #dc2626;
+    font-weight: 600;
+  }
+
+  /* Right actions - bottom right aligned */
+  .user-actions {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    border-radius: 25px;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+
+  .btn-icon {
+    border-radius: 50%;
+    padding: 10px 12px;
+  }
+
+  .btn-success {
+    background-color: #16a34a;
+    color: #fff;
+  }
+
+  .btn-success:hover {
+    background-color: #15803d;
+  }
+
+  .btn-warning {
+    background-color: #facc15;
+    color: #1e293b;
+  }
+
+  .btn-warning:hover {
+    background-color: #eab308;
+  }
+
+  .btn-danger {
+    background-color: #dc2626;
+    color: #fff;
+  }
+
+  .btn-danger:hover {
+    background-color: #b91c1c;
+  }
+
+  .no-users {
+    text-align: center;
+    color: #64748b;
+    font-style: italic;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width: 900px) {
+    .user-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .user-photo-container {
+      margin-bottom: 15px;
+    }
+    .user-actions {
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .btn-group {
+      flex-direction: row;
+    }
+  }
+</style>

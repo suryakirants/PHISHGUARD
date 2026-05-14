@@ -1,0 +1,208 @@
+{% include 'userheader.html' %}
+
+<main class="posts-section">
+  <div class="header">
+    <h2>Friends’ Posts</h2>
+  </div>
+
+  {% if not posts %}
+    <p class="no-posts">No friend posts yet.</p>
+  {% else %}
+    {% for post in posts %}
+    <div class="post-card">
+      <!-- Post Header -->
+      <div class="post-top">
+        <div class="user-info">
+          <img src="{{ url_for('static', filename='uploads/' + (post.user_photo or 'default.png')) }}" class="user-photo">
+          <b class="user-name">{{ post.user_name }}</b>
+        </div>
+      </div>
+
+      <!-- Post Body -->
+      <div class="post-body">
+        {% if post.image %}
+          <img src="{{ url_for('static', filename='uploads/' + post.image) }}" class="post-photo">
+        {% endif %}
+        <h3 class="post-title">{{ post.title }}</h3>
+        <p class="desc">{{ post.description }}</p>
+        <p class="date">{{ post.date_time_post }}</p>
+      </div>
+
+      <!-- Like Button -->
+      <div class="actions">
+        <button 
+          class="like-btn {% if post.liked %}liked{% endif %}" 
+          data-post="{{ post.post_id }}">
+          <i class="fa{{ 's' if post.liked else 'r' }} fa-heart"></i>
+          <span>{{ post.like_count }}</span>
+        </button>
+      </div>
+
+      <!-- Comment Section -->
+      <div class="comments-section">
+        <!-- Comment Form -->
+        <form class="comment-form" data-post="{{ post.post_id }}">
+          <input type="text" name="comment" class="comment-input" placeholder="Write a comment..." required>
+          <button type="submit" class="comment-send">Send</button>
+        </form>
+
+        <!-- Display Comments -->
+        {% if not post.comments %}
+          <p class="no-comments">No comments yet.</p>
+        {% else %}
+          {% for comment in post.comments %}
+          <div class="comment">
+            <div class="comment-text">
+              <b>{{ comment.username }}</b>: {{ comment.comment }}
+            </div>
+            {% if comment.reply %}
+            <div class="reply">
+              <b>{{ post.user_name }}:</b> {{ comment.reply }}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% endif %}
+</main>
+
+<style>
+.posts-section {
+  background: #f9fafb;
+  padding: 30px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.header {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header h2 {
+  font-size: 1.5rem;
+  color: #111827;
+  margin: 0;
+}
+
+.no-posts {
+  color: #6b7280;
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* POST CARD */
+.post-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  padding: 20px;
+  margin-bottom: 30px;
+  width: 100%;
+  max-width: 700px;
+  overflow-wrap: break-word;
+}
+
+/* HEADER */
+.post-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.user-info { display: flex; align-items: center; gap: 10px; }
+.user-photo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.user-name { font-size: 1rem; color: #111827; }
+
+/* BODY */
+.post-body { display: flex; flex-direction: column; gap: 6px; }
+.post-photo { width: 100%; border-radius: 8px; object-fit: cover; max-height: 400px; }
+.post-title { font-size: 1.15rem; font-weight: 600; color: #111827; }
+.desc { font-size: 0.95rem; color: #374151; white-space: pre-wrap; line-height: 1.4; }
+.date { font-size: 0.85rem; color: #6b7280; }
+
+/* ACTIONS */
+.actions {
+  display: flex; align-items: center; margin-top: 10px; gap: 8px;
+}
+.like-btn {
+  border: none; background: none; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  font-size: 1.05rem; transition: transform 0.1s;
+}
+.like-btn:hover { transform: scale(1.1); }
+.like-btn i { color: #9ca3af; transition: color 0.2s; }
+.like-btn.liked i { color: #e11d48; }
+
+/* COMMENTS */
+.comments-section {
+  margin-top: 15px; border-top: 1px solid #e5e7eb; padding-top: 12px;
+}
+.comment-form { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.comment-input {
+  flex: 1; padding: 6px 10px; border: 1px solid #ccc;
+  border-radius: 8px; font-size: 0.9rem;
+}
+.comment-send {
+  background: #2563eb; color: white; border: none;
+  padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  font-size: 0.9rem;
+}
+.comment-send:hover { background: #1d4ed8; }
+.comment { margin-bottom: 12px; }
+.reply {
+  margin-left: 20px; background: #f3f4f6; padding: 6px 10px;
+  border-radius: 6px; font-size: 0.9rem; color: #374151;
+}
+.no-comments {
+  color: #6b7280; text-align: center; font-size: 0.9rem;
+}
+</style>
+
+<script>
+// LIKE BUTTON
+document.querySelectorAll(".like-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const postId = btn.dataset.post;
+    const res = await fetch(`/user/like_post/${postId}`, { method: "POST" });
+    const data = await res.json();
+    if (data.status === "success") {
+      const icon = btn.querySelector("i");
+      const count = btn.querySelector("span");
+      count.textContent = data.like_count;
+      if (data.action === "like") {
+        icon.classList.replace("far", "fas");
+        btn.classList.add("liked");
+      } else {
+        icon.classList.replace("fas", "far");
+        btn.classList.remove("liked");
+      }
+    }
+  });
+});
+
+// COMMENT FORM
+document.querySelectorAll(".comment-form").forEach(form => {
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const postId = form.dataset.post;
+    const comment = form.querySelector(".comment-input").value.trim();
+    if (!comment) return;
+    const res = await fetch(`/user/comment_post/${postId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ comment })
+    });
+    const data = await res.json();
+    if (data.status === "success") location.reload();
+  });
+});
+</script>

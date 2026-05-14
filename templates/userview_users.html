@@ -1,0 +1,201 @@
+{% include 'userheader.html' %}
+
+<main>
+  <!-- ====== PENDING FRIEND REQUESTS ====== -->
+  <section class="requests-section">
+    <h2>Friend Requests</h2>
+    {% if received_requests %}
+      <div class="users-grid">
+        {% for req in received_requests %}
+        <div class="user-card">
+          <img src="{{ url_for('static', filename='uploads/' + req.photo) }}" alt="User Photo" class="user-photo">
+
+          <div class="user-info">
+            <h3>{{ req.username }}</h3>
+            <p><strong>{{ req.fname }} {{ req.lname }}</strong></p>
+            <p>
+              {% if req.gender|lower == 'male' %}
+                <i class="fa-solid fa-mars gender-icon male"></i> Male
+              {% elif req.gender|lower == 'female' %}
+                <i class="fa-solid fa-venus gender-icon female"></i> Female
+              {% else %}
+                <i class="fa-solid fa-genderless gender-icon neutral"></i> Rather Not Say
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="user-action">
+            <a href="{{ url_for('user.friend_request_response', from_id=req.from_id, to_id=session['login_id'], action='accept') }}" class="accept-btn">
+              <i class="fa-solid fa-check"></i> Accept
+            </a>
+            <a href="{{ url_for('user.friend_request_response', from_id=req.from_id, to_id=session['login_id'], action='reject') }}" class="reject-btn">
+              <i class="fa-solid fa-xmark"></i> Reject
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="no-data">No pending friend requests.</p>
+    {% endif %}
+  </section>
+
+  <br><br><br>
+
+  <!-- ====== AVAILABLE USERS ====== -->
+  <section class="users-section">
+    <h2>Available Users</h2>
+    {% if users %}
+    <div class="users-grid">
+      {% for user in users %}
+      <div class="user-card">
+        <img src="{{ url_for('static', filename='uploads/' + user.photo) }}" alt="User Photo" class="user-photo">
+        <div class="user-info">
+          <h3>{{ user.username }}</h3>
+          <p><strong>{{ user.fname }} {{ user.lname }}</strong></p>
+          <p>
+            {% if user.gender|lower == 'male' %}
+              <i class="fa-solid fa-mars gender-icon male"></i> Male
+            {% elif user.gender|lower == 'female' %}
+              <i class="fa-solid fa-venus gender-icon female"></i> Female
+            {% else %}
+              <i class="fa-solid fa-genderless gender-icon neutral"></i> Rather Not Say
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="user-action">
+          {% if user.login_id in friend_ids %}
+            <span class="friend-label"><i class="fa-solid fa-user-check"></i> Friends</span>
+          {% elif user.login_id in sent_ids %}
+            <a href="{{ url_for('user.friend_request_action', to_id=user.login_id, action='cancel') }}" class="cancel-btn">
+              <i class="fa-solid fa-xmark"></i> Cancel Request
+            </a>
+          {% else %}
+            <a href="{{ url_for('user.friend_request_action', to_id=user.login_id, action='send') }}" class="send-btn">
+              <i class="fa-solid fa-paper-plane"></i> Send Request
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <p class="no-data">No active users found.</p>
+    {% endif %}
+  </section>
+</main>
+
+<!-- ===== STYLING ===== -->
+<style>
+main {
+  padding: 40px;
+  background-color: #f8fafc;
+  min-height: 100vh;
+}
+
+/* Section Titles */
+h2 {
+  text-align: center;
+  color: #1e293b;
+  margin-bottom: 25px;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+/* Grid Layout */
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 25px;
+}
+
+/* User Card */
+.user-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+.user-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Photo */
+.user-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #2563eb;
+  margin-bottom: 15px;
+}
+
+/* Info Text */
+.user-info h3 {
+  color: #1e293b;
+  margin: 5px 0;
+}
+.user-info p {
+  color: #475569;
+  margin: 4px 0;
+}
+
+/* Gender Icons */
+.gender-icon {
+  margin-right: 5px;
+  font-size: 1rem;
+}
+.gender-icon.male {
+  color: #2563eb;
+}
+.gender-icon.female {
+  color: #ec4899;
+}
+.gender-icon.neutral {
+  color: #64748b;
+}
+
+/* Buttons */
+.user-action a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.send-btn { background-color: #2563eb; }
+.send-btn:hover { background-color: #1d4ed8; }
+
+.cancel-btn { background-color: #ef4444; }
+.cancel-btn:hover { background-color: #dc2626; }
+
+.accept-btn { background-color: #16a34a; margin-right: 8px; }
+.accept-btn:hover { background-color: #15803d; }
+
+.reject-btn { background-color: #dc2626; }
+.reject-btn:hover { background-color: #b91c1c; }
+
+.friend-label {
+  display: inline-block;
+  background-color: #22c55e;
+  color: white;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* Empty Data */
+.no-data {
+  text-align: center;
+  color: #64748b;
+  margin-top: 10px;
+  font-style: italic;
+}
+</style>

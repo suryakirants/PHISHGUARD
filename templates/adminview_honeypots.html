@@ -1,0 +1,357 @@
+{% include 'adminheader.html' %}
+
+<main>
+  <section class="users-section">
+    <div class="card-container">
+
+      <!-- 🔹 Header -->
+      <div class="card-header">
+        <div class="header-flex">
+          <div class="header-left">
+            <h2>Honeypot Accounts</h2>
+            <p class="user-count">Total Honeypot Users: <strong>{{ users|length }}</strong></p>
+          </div>
+
+          <!-- 🔹 Add Honeypot Button (aligned right) -->
+          <div class="header-right">
+            <a href="{{ url_for('admin.adminadd_honeypot') }}" class="btn btn-add">
+              <i class="fa-solid fa-plus"></i> Add Honeypot
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {% if users %}
+        {% for u in users %}
+        <div class="user-card">
+          <!-- Top-right Report Button -->
+          <div class="report-btn-container">
+            <a href="{{ url_for('admin.generate_report', login_id=u.login_id) }}" 
+   class="btn btn-report" title="View Report">
+  <i class="fa-solid fa-file-lines"></i> Report
+</a>
+
+            
+          </div>
+
+          <!-- Left: Photo -->
+          <div class="user-photo-container">
+            {% if u.photo %}
+              <img src="{{ url_for('static', filename='uploads/' + u.photo) }}" alt="User Photo" class="user-photo">
+            {% else %}
+              <img src="{{ url_for('static', filename='default.png') }}" alt="No Photo" class="user-photo">
+            {% endif %}
+          </div>
+
+          <!-- Middle: Details -->
+          <div class="user-details">
+            <h3>{{ u.fname }} {{ u.lname }}</h3>
+            <p><strong>Username:</strong> {{ u.username }}</p>
+            <p><strong>Password:</strong> 
+    <span id="pwd-{{ u.login_id }}" data-show="false">••••••••</span>
+    <i class="fa fa-eye-slash" id="icon-{{ u.login_id }}"
+       style="cursor:pointer; margin-left:6px;"
+       onclick="toggleHP('{{ u.login_id }}', '{{ u.decrypted_password }}')"></i>
+</p>
+
+
+            <p><strong>Email:</strong> {{ u.email }}</p>
+            <p><strong>Phone:</strong> {{ u.phone }}</p>
+            <p><strong>Gender:</strong> {{ u.gender }}</p>
+            <p><strong>DOB:</strong> {{ u.dob }}</p>
+            <p><strong>Status:</strong> 
+              {% if u.user_status.lower() == 'blocked' %}
+                <span class="status-blocked">Blocked</span>
+              {% else %}
+                <span class="status-active">Active</span>
+              {% endif %}
+            </p>
+            <p><strong>Registered On:</strong> {{ u.date_time_reg }}</p>
+          </div>
+
+          <!-- Right: Actions -->
+          <div class="user-actions">
+            <div class="btn-group">
+              {% if u.user_status.lower() == 'blocked' %}
+                <a href="{{ url_for('admin.unblock_user', login_id=u.login_id) }}" class="btn btn-success">
+                  <i class="fa-solid fa-unlock"></i> Unblock
+                </a>
+              {% else %}
+                <a href="{{ url_for('admin.block_user', login_id=u.login_id) }}" class="btn btn-warning">
+                  <i class="fa-solid fa-lock"></i> Block
+                </a>
+              {% endif %}
+              <a href="{{ url_for('admin.delete_user', login_id=u.login_id) }}"
+                 onclick="return confirm('Are you sure you want to delete this honeypot account?')"
+                 class="btn btn-danger btn-icon" title="Delete User">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="no-users">No honeypot users found.</p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+
+<!-- ================= CSS ================= -->
+<style>
+  main {
+    padding: 40px;
+    background-color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* Header layout */
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+  }
+
+  .header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .header-left h2 {
+    color: #1e293b;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .user-count {
+    font-size: 1rem;
+    color: #334155;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Add Button */
+  .btn-add {
+    background-color: #2563eb;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 25px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.3s;
+    box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
+  }
+
+  .btn-add:hover {
+    background-color: #1d4ed8;
+    transform: scale(1.05);
+  }
+
+  /* Each user card */
+  .user-card {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    background: #fff;
+    border: 2px solid #000;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    width: 100%;
+    max-width: 1250px;
+    margin-left: auto;
+    margin-right: auto;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .report-btn-container {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+  }
+
+  .btn-report {
+    background-color: #2563eb;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 0 6px rgba(37, 99, 235, 0.3);
+    text-decoration: none;
+    transition: 0.2s;
+  }
+
+  .btn-report:hover {
+    background-color: #1d4ed8;
+    transform: scale(1.05);
+  }
+
+  .user-photo-container {
+    flex: 0 0 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .user-photo {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .user-details {
+    flex: 1;
+    padding: 0 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .user-details h3 {
+    color: #1e293b;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .user-details p {
+    margin: 5px 0;
+    font-size: 0.95rem;
+    color: #334155;
+  }
+
+  .status-active {
+    color: #16a34a;
+    font-weight: 600;
+  }
+
+  .status-blocked {
+    color: #dc2626;
+    font-weight: 600;
+  }
+
+  .user-actions {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    border-radius: 25px;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+
+  .btn-icon {
+    border-radius: 50%;
+    padding: 10px 12px;
+  }
+
+  .btn-success {
+    background-color: #16a34a;
+    color: #fff;
+  }
+
+  .btn-success:hover {
+    background-color: #15803d;
+  }
+
+  .btn-warning {
+    background-color: #facc15;
+    color: #1e293b;
+  }
+
+  .btn-warning:hover {
+    background-color: #eab308;
+  }
+
+  .btn-danger {
+    background-color: #dc2626;
+    color: #fff;
+  }
+
+  .btn-danger:hover {
+    background-color: #b91c1c;
+  }
+
+  .no-users {
+    text-align: center;
+    color: #64748b;
+    font-style: italic;
+  }
+
+  @media (max-width: 900px) {
+    .header-flex {
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-add {
+      width: 100%;
+      text-align: center;
+    }
+
+    .user-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+  }
+</style>
+<script>
+function toggleHP(id, realPassword) {
+    const pwd = document.getElementById("pwd-" + id);
+    const icon = document.getElementById("icon-" + id);
+
+    if (pwd.dataset.show === "true") {
+        pwd.innerText = "••••••••";
+        pwd.dataset.show = "false";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } else {
+        pwd.innerText = realPassword;
+        pwd.dataset.show = "true";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+}
+</script>
+
+<!-- FontAwesome (if not already included) -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">

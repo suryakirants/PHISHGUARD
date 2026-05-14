@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safesphere</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <!-- JS Bundle -->
+  <script defer src="{{ url_for('static', filename='js/bundle.js') }}"></script>
+
+  <!-- Prevent caching of sensitive pages -->
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+</head>
+
+<body x-data="{ page: 'home', darkMode: true, stickyMenu: false, navigationOpen: false, scrollTop: false }"
+      x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+      :class="{ 'b eh': darkMode === true }">
+
+  <!-- ===== Header Start ===== -->
+  <header class="g s r vd ya cj" :class="{ 'hh sm _k dj bl ll' : stickyMenu }"
+          @scroll.window="stickyMenu = (window.pageYOffset > 20) ? true : false">
+    <div class="bb ze ki xn 2xl:ud-px-0 oo wf yf i">
+      <div class="vd to/4 tc wf yf">
+        <a href="{{ url_for('public.index') }}">
+          <img class="om" src="{{ url_for('static', filename='images/logo-light22.png') }}" alt="Logo Light" />
+          <img class="xc nm" src="{{ url_for('static', filename='images/logo-dark.svg') }}" alt="Logo Dark" />
+        </a>
+        <br>
+
+        <!-- Hamburger Toggle BTN -->
+        <button class="po rc" @click="navigationOpen = !navigationOpen">
+          <span class="rc i pf re pd">
+            <span class="du-block h q vd yc">
+              <span class="rc i r s eh um tg te rd eb ml jl dl" :class="{ 'ue el': !navigationOpen }"></span>
+              <span class="rc i r s eh um tg te rd eb ml jl fl" :class="{ 'ue qr': !navigationOpen }"></span>
+              <span class="rc i r s eh um tg te rd eb ml jl gl" :class="{ 'ue hl': !navigationOpen }"></span>
+            </span>
+            <span class="du-block h q vd yc lf">
+              <span class="rc eh um tg ml jl el h na r ve yc" :class="{ 'sd dl': !navigationOpen }"></span>
+              <span class="rc eh um tg ml jl qr h s pa vd rd" :class="{ 'sd rr': !navigationOpen }"></span>
+            </span>
+          </span>
+        </button>
+        <!-- Hamburger Toggle BTN -->
+      </div>
+
+      <div class="vd wo/4 sd qo f ho oo wf yf" :class="{ 'd hh rm sr td ud qg ug jc yh': navigationOpen }">
+        <nav>
+          <ul class="tc _o sf yo cg ep">
+            <li><a href="{{ url_for('public.index') }}" class="xl" :class="{ 'mk': page === 'home' }">Home</a></li>
+            <li><a href="{{ url_for('public.index') }}#services" class="xl">Features</a></li>
+            
+          </ul>
+        </nav>
+
+        <div class="tc wf ig pb no">
+          <div class="pc h io pa ra" :class="navigationOpen ? '!-ud-visible' : 'd'">
+            <label class="rc ab i">
+              <input type="checkbox" :value="darkMode" @change="darkMode = !darkMode" class="pf vd yc uk h r za ab" />
+              <img class="xc nm" src="{{ url_for('static', filename='images/icon-moon.svg') }}" alt="Moon" />
+            </label>
+          </div>
+
+         <a href="{{ url_for('public.login') }}" 
+   :class="{ 'hh/[0.15]' : page === 'home', 'sh' : page === 'home' && stickyMenu }"
+   class="lk gh dk rg tc wf xf _l gi hi text-white"
+   style="background-color:#4F6EF7">Sign In</a>
+
+<a href="{{ url_for('public.register') }}" 
+   :class="{ 'hh/[0.15]' : page === 'home', 'sh' : page === 'home' && stickyMenu }"
+   class="lk gh dk rg tc wf xf _l gi hi text-white"
+   style="background-color:#4F6EF7">Sign Up</a>
+
+
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- ===== Header End ===== -->
+
+  <!-- ===== Flash Message Handling & Back Button Fix ===== -->
+  <script>
+    // Prevent form resubmission warning
+    if (window.history.replaceState) {
+      window.history.replaceState(null, null, window.location.href);
+    }
+
+    // Remove flash messages when navigating back/forward
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted || window.performance.getEntriesByType("navigation")[0].type === "back_forward") {
+        const flashContainer = document.getElementById('flash-container');
+        if(flashContainer) flashContainer.remove();
+      }
+    });
+  </script>
+</body>
+</html>

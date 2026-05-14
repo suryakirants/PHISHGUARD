@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safesphere</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <!-- JS Bundle -->
+  <script defer src="{{ url_for('static', filename='js/bundle.js') }}"></script>
+
+  <!-- Prevent caching of sensitive pages -->
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+</head>
+
+<body x-data="{ page: 'home', darkMode: true, stickyMenu: false, navigationOpen: false, scrollTop: false }"
+      x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+      :class="{ 'b eh': darkMode === true }">
+
+  <!-- ===== Header Start ===== -->
+<header class="g s r vd ya cj">
+  <div class="bb ze ki xn 2xl:ud-px-0 oo wf yf i">
+    <div class="vd to/4 tc wf yf">
+      <!-- Logo -->
+      <a href="javascript:void(0);">
+        <img class="om" src="{{ url_for('static', filename='images/logo-light22.png') }}" alt="Logo Light" />
+        <img class="xc nm" src="{{ url_for('static', filename='images/logo-dark.svg') }}" alt="Logo Dark" />
+      </a>
+      <br>
+
+      <!-- Hamburger Toggle BTN (inactive) -->
+      <button class="po rc" onclick="return false;">
+        <span class="rc i pf re pd">
+          <span class="du-block h q vd yc">
+            <span class="rc i r s eh um tg te rd eb ml jl dl"></span>
+            <span class="rc i r s eh um tg te rd eb ml jl fl"></span>
+            <span class="rc i r s eh um tg te rd eb ml jl gl"></span>
+          </span>
+        </span>
+      </button>
+    </div>
+
+    <div class="vd wo/4 sd qo f ho oo wf yf">
+      <nav>
+        <ul class="tc _o sf yo cg ep">
+          <li><a href="javascript:void(0);" class="xl">Home</a></li>
+          <li><a href="javascript:void(0);" class="xl">Features</a></li>
+          <li><a href="javascript:void(0);" class="xl">Review</a></li>
+        </ul>
+      </nav>
+
+      <div class="tc wf ig pb no">
+        <!-- Dark Mode Toggle -->
+        <label class="rc ab i">
+          <input type="checkbox" :value="darkMode" @change="darkMode = !darkMode" class="pf vd yc uk h r za ab" />
+          <img class="xc nm" src="{{ url_for('static', filename='images/icon-moon.svg') }}" alt="Moon" />
+        </label>
+
+        <!-- Sign In points to fake login -->
+        <a href="javascript:void(0);" 
+           class="lk gh dk rg tc wf xf _l gi hi text-white"
+           style="background-color:#4F6EF7">Sign In</a>
+
+        <!-- Sign Up inactive -->
+        <a href="javascript:void(0);" 
+           class="lk gh dk rg tc wf xf _l gi hi text-white"
+           style="background-color:#4F6EF7">Sign Up</a>
+      </div>
+    </div>
+  </div>
+</header>
+<!-- ===== Header End ===== -->
+
+  <!-- ===== Flash Message Handling & Back Button Fix ===== -->
+  <script>
+    // Prevent form resubmission warning
+    if (window.history.replaceState) {
+      window.history.replaceState(null, null, window.location.href);
+    }
+
+    // Remove flash messages when navigating back/forward
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted || window.performance.getEntriesByType("navigation")[0].type === "back_forward") {
+        const flashContainer = document.getElementById('flash-container');
+        if(flashContainer) flashContainer.remove();
+      }
+    });
+  </script>
+</body>
+</html>

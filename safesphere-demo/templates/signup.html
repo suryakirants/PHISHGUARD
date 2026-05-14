@@ -1,0 +1,150 @@
+{% include 'publicheader.html' %}
+<main>
+  <!-- ===== SignUp Form Start ===== -->
+  <section class="i pg fh rm ki xn vq gj qp gr hj rp hr">
+
+    <img src="{{ url_for('static', filename='images/shape-18.svg') }}" alt="Shape" class="h p q" />
+
+    <div class="animate_top bb af i va sg hh sm vk xm yi _n jp hi ao kp">
+      <!-- Bg Border -->
+      <span class="rc h r s zd/2 od zg gh"></span>
+      <span class="rc h r q zd/2 od xg mh"></span>
+
+      <div class="rj">
+        <h2 class="ek ck kk wm xb">Create an Account</h2>
+      </div>
+
+      <form class="sb" action="{{ url_for('public.register') }}" method="POST" enctype="multipart/form-data" id="signupForm">
+
+        <!-- Photo Upload as Circle -->
+        <div class="wb" style="text-align:center; margin-bottom:20px;">
+          <input type="file" name="photo" id="photo" accept=".jpg,.jpeg,.png" required style="display:none;" />
+          <div id="photoCircle" 
+               style="width:120px; height:120px; border-radius:50%; background:#f0f0f0; margin:0 auto; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; border:2px dashed #ccc;">
+            <span id="photoText" style="text-align:center; color:#888; font-size:14px;">Select Photo</span>
+            <img id="photoPreview" src="" alt="Preview" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:50%;">
+          </div>
+        </div>
+
+        <!-- First Name -->
+        <div class="wb">
+          <label class="rc kk wm vb" for="fname">First Name</label>
+          <input type="text" name="fname" id="fname" placeholder="John"
+                 class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40"
+                 maxlength="20" required />
+        </div>
+
+        <!-- Last Name -->
+        <div class="wb">
+          <label class="rc kk wm vb" for="lname">Last Name</label>
+          <input type="text" name="lname" id="lname" placeholder="Doe"
+                 class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40"
+                 maxlength="20" required />
+        </div>
+
+        <!-- Email -->
+        <div class="wb">
+          <label class="rc kk wm vb" for="email">Email</label>
+          <input type="email" name="email" id="email" placeholder="example@gmail.com"
+                 class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40"
+                 maxlength="45" required />
+        </div>
+
+        <!-- Phone -->
+        <div class="wb">
+          <label class="rc kk wm vb" for="phone">Phone</label>
+          <input type="tel" name="phone" id="phone" placeholder="1234567890"
+                 class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40"
+                 pattern="\d{10}" maxlength="10" required />
+        </div>
+
+        <!-- Gender -->
+        <div class="wb">
+          <label class="rc kk wm vb">Gender</label>
+          <div style="display:flex; gap:20px; align-items:center;">
+            <label><input type="radio" name="gender" value="male" required /> Male</label>
+            <label><input type="radio" name="gender" value="female" /> Female</label>
+            <label><input type="radio" name="gender" value="rather not say" /> Rather not say</label>
+          </div>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="wb">
+          <label class="rc kk wm vb" for="dob">Date of Birth</label>
+          <input type="date" name="dob" id="dob" class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required />
+        </div>
+
+        <!-- Username -->
+        <div class="wb">
+          <label class="rc kk wm vb" for="username">Username</label>
+          <input type="text" name="username" id="username" placeholder="john_doe"
+                 class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40"
+                 maxlength="20" required />
+        </div>
+
+        <!-- Password -->
+        <div class="wb">
+          <label class="rc kk wm vb" for="password">Password</label>
+          <input type="password" name="password" id="password" placeholder="********"
+                 class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40"
+                 minlength="8" maxlength="16" required />
+        </div>
+
+        <button type="submit" class="vd rj ek rc rg gh lk ml il _l gi hi">
+          Sign Up
+        </button>
+
+        <p class="sj hk xj rj ob">
+          Already have an account?
+          <a class="mk" href="{{ url_for('public.login') }}"> Sign In </a>
+        </p>
+      </form>
+    </div>
+  </section>
+  <!-- ===== SignUp Form End ===== -->
+</main>
+{% include 'footer.html' %}
+
+<script>
+  // Click on circle triggers file input
+  document.getElementById("photoCircle").addEventListener("click", function(){
+    document.getElementById("photo").click();
+  });
+
+  // Preview uploaded photo inside circle
+  document.getElementById("photo").addEventListener("change", function(){
+    const file = this.files[0];
+    const preview = document.getElementById("photoPreview");
+    const text = document.getElementById("photoText");
+
+    if(file){
+      const reader = new FileReader();
+      reader.onload = function(e){
+        preview.src = e.target.result;
+        preview.style.display = "block";
+        text.style.display = "none";
+      }
+      reader.readAsDataURL(file);
+    } else {
+      preview.src = "";
+      preview.style.display = "none";
+      text.style.display = "block";
+    }
+  });
+
+  // Form validations
+  document.getElementById("signupForm").addEventListener("submit", function(e){
+    const password = document.getElementById("password").value;
+    const regex = /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$/;
+    if(!regex.test(password)){
+      alert("Password must be 8-16 characters and include letters, numbers, and special characters.");
+      e.preventDefault();
+    }
+
+    const photo = document.getElementById("photo").files[0];
+    if(photo && photo.size > 10 * 1024 * 1024){
+      alert("Photo size must be less than 10MB.");
+      e.preventDefault();
+    }
+  });
+</script>

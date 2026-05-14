@@ -1,0 +1,221 @@
+{% include 'userheader.html' %}
+
+<main>
+  <section class="add-post-card">
+    <div class="card">
+      <div class="card-header">
+        <h2><i class="fa-solid fa-pen-to-square me-2"></i> Add New Post</h2>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data" class="card-body" id="addPostForm">
+         <!-- Image Upload -->
+        <div class="form-group">
+          <div class="image-preview" id="previewContainer">
+            <img id="previewImg" src="" alt="Image Preview">
+          </div>
+          <label for="image">Upload Image <span style="color:red">*</span></label>
+          <input type="file" id="image" name="image" accept="image/*" required onchange="previewImage(event)">
+          
+        </div>
+        <!-- Title -->
+        <div class="form-group">
+          <label for="title">Post Title</label>
+          <input type="text" id="title" name="title" placeholder="Enter your post title" required>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" placeholder="Write something interesting..." rows="5" required></textarea>
+        </div>
+
+       
+
+        <!-- Buttons -->
+        <div class="form-actions">
+          <button type="submit" class="btn publish-btn">
+            <i class="fa-solid fa-paper-plane"></i> Publish
+          </button>
+          <a href="{{ url_for('user.userhome') }}" class="btn cancel-btn">
+            <i class="fa-solid fa-xmark"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ================= CSS ================= -->
+<style>
+  main {
+    padding: 40px;
+    background-color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .add-post-card {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: 650px;
+    padding: 35px 40px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-header {
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  .card-header h2 {
+    color: #1e293b;
+    font-size: 1.7rem;
+    font-weight: 700;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  input[type="text"],
+  textarea,
+  input[type="file"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background-color: #f9fafb;
+    font-size: 0.95rem;
+    transition: all 0.2s ease-in-out;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    background-color: #fff;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  /* Image Preview */
+  .image-preview {
+    display: none;
+    margin-top: 12px;
+    text-align: center;
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .image-preview img {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    border-radius: 12px;
+    border: 2px solid #2563eb;
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.25);
+    transition: transform 0.2s ease;
+  }
+
+  .image-preview img:hover {
+    transform: scale(1.02);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Buttons */
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    border-radius: 25px;
+    padding: 10px 22px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .publish-btn {
+    background-color: #2563eb;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+
+  .publish-btn:hover {
+    background-color: #1e40af;
+    transform: translateY(-2px);
+  }
+
+  .cancel-btn {
+    background-color: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .cancel-btn:hover {
+    background-color: #cbd5e1;
+    transform: translateY(-2px);
+  }
+</style>
+
+<!-- ================= JS PREVIEW SCRIPT ================= -->
+<script>
+  function previewImage(event) {
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImg = document.getElementById('previewImg');
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewImg.src = e.target.result;
+        previewContainer.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    } else {
+      previewContainer.style.display = 'none';
+      previewImg.src = '';
+    }
+  }
+
+  // Extra validation: ensure an image is selected before submitting
+  document.getElementById('addPostForm').addEventListener('submit', function(e) {
+    const imageInput = document.getElementById('image');
+    if (!imageInput.files || imageInput.files.length === 0) {
+      alert('Please upload an image for your post.');
+      e.preventDefault();
+    }
+  });
+</script>

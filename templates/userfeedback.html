@@ -1,0 +1,188 @@
+{% include 'userheader.html' %}
+
+<main>
+  <section class="feedback-card">
+    <div class="card">
+      <div class="card-header">
+        <h2>Feedback & Support</h2>
+      </div>
+
+      <!-- ===== SEND FEEDBACK FORM ===== -->
+      <form method="POST" class="feedback-form">
+        <div class="form-group">
+          <label for="feedback">Write your feedback or complaint</label>
+          <textarea id="feedback" name="feedback" placeholder="Type your message here..." rows="4" required></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn submit-btn">
+            <i class="fa-solid fa-paper-plane"></i> Submit Feedback
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== VIEW FEEDBACK SECTION ===== -->
+  <section class="feedback-history">
+    <h2>Your Previous Feedback</h2>
+    {% if feedbacks %}
+    <div class="feedback-list">
+      {% for fb in feedbacks %}
+      <div class="feedback-item">
+        <p class="feedback-text"><strong>You:</strong> {{ fb.complaint }}</p>
+        <p class="feedback-date">{{ fb.date_time }}</p>
+        {% if fb.reply %}
+        <div class="feedback-reply">
+          <p><strong>Admin Reply:</strong> {{ fb.reply }}</p>
+        </div>
+        {% else %}
+        <div class="feedback-reply pending">
+          <p><em>No reply yet</em></p>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:#475569;">You haven’t sent any feedback yet.</p>
+    {% endif %}
+  </section>
+</main>
+
+<!-- ================= CSS ================= -->
+<style>
+  main {
+    padding: 40px;
+    background-color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto 40px;
+    padding: 30px 40px;
+  }
+
+  .card-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .card-header h2 {
+    font-size: 1.6rem;
+    color: #1e293b;
+    font-weight: 700;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #334155;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #f9fafb;
+    font-size: 0.95rem;
+    resize: none;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+  }
+
+  .form-actions {
+    text-align: right;
+  }
+
+  .btn {
+    background-color: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 22px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .btn i {
+    margin-right: 6px;
+  }
+
+  .btn:hover {
+    background-color: #1d4ed8;
+    transform: scale(1.03);
+  }
+
+  /* ===== Feedback History ===== */
+  .feedback-history {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .feedback-history h2 {
+    color: #1e293b;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .feedback-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .feedback-item {
+    background: #fff;
+    border-radius: 10px;
+    padding: 15px 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .feedback-text {
+    color: #1e293b;
+    margin-bottom: 6px;
+    font-size: 1rem;
+  }
+
+  .feedback-date {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 10px;
+  }
+
+  .feedback-reply {
+    background: #e0f2fe;
+    border-left: 4px solid #2563eb;
+    padding: 10px 14px;
+    border-radius: 6px;
+  }
+
+  .feedback-reply.pending {
+    background: #f1f5f9;
+    border-left: 4px solid #94a3b8;
+  }
+
+  .feedback-reply p {
+    color: #1e293b;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,193 @@
+{% include 'userheader.html' %}
+
+<main>
+  <section class="edit-profile-section">
+    <div class="edit-card">
+      <h2>Edit Profile</h2>
+
+      <form action="{{ url_for('user.edit_profile') }}" method="POST" enctype="multipart/form-data">
+
+        <!-- ===== Profile Photo Section (Photo + Button below) ===== -->
+        <div class="photo-section">
+          {% if user.photo %}
+            <img id="photoPreview" src="{{ url_for('static', filename='uploads/' + user.photo) }}" alt="Profile Photo">
+          {% else %}
+            <img id="photoPreview" src="{{ url_for('static', filename='uploads/default.png') }}" alt="Default Profile">
+          {% endif %}
+
+          <div class="upload-container">
+            <label class="upload-label">
+              <input type="file" name="photo" accept="image/*" id="photoInput" hidden>
+              <span>Choose New Photo</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ===== Other Fields ===== -->
+        <div class="form-row">
+          <label>First Name</label>
+          <input type="text" name="fname" value="{{ user.fname }}" required>
+        </div>
+
+        <div class="form-row">
+          <label>Last Name</label>
+          <input type="text" name="lname" value="{{ user.lname }}" required>
+        </div>
+
+        <div class="form-row">
+          <label>Email</label>
+          <input type="email" name="email" value="{{ user.email }}" required>
+        </div>
+
+        <div class="form-row">
+          <label>Phone</label>
+          <input type="text" name="phone" value="{{ user.phone }}" required>
+        </div>
+
+        <div class="form-row">
+          <label>Gender</label>
+          <select name="gender" required>
+            <option value="male" {% if user.gender == 'male' %}selected{% endif %}>Male</option>
+            <option value="female" {% if user.gender == 'female' %}selected{% endif %}>Female</option>
+            <option value="rather not say" {% if user.gender == 'rather not say' %}selected{% endif %}>Rather not say</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label>Date of Birth</label>
+          <input type="date" name="dob" value="{{ user.dob }}" required>
+        </div>
+
+        <!-- ===== Buttons ===== -->
+        <div class="form-actions">
+          <button type="submit" class="btn-save">Save</button>
+          <a href="{{ url_for('user.userhome') }}" class="btn-cancel">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Styling ===== -->
+<style>
+.edit-profile-section {
+  padding: 50px;
+  background: #f9fafb;
+  display: flex;
+  justify-content: center;
+}
+.edit-card {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  width: 500px;
+}
+.edit-card h2 {
+  text-align: center;
+  color: #1e293b;
+  margin-bottom: 25px;
+}
+
+/* ===== Profile Photo Section ===== */
+.photo-section {
+  text-align: center;
+  margin-bottom: 25px;
+  position: relative;
+}
+.photo-section img {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #2563eb;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  margin-bottom: 10px;
+}
+.upload-container {
+  display: flex;
+  justify-content: flex-end; /* align right */
+  padding-right: 20px;
+}
+.upload-label {
+  background-color: #e5e7eb;
+  color: #1e293b;
+  padding: 6px 12px;        /* 🔹 Reduced size */
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.9rem;        /* 🔹 Slightly smaller font */
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.upload-label:hover {
+ background-color: #d1d5db;
+}
+
+/* ===== Form Fields ===== */
+.form-row {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+.form-row label {
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #334155;
+}
+.form-row input,
+.form-row select {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+}
+.form-row input:focus,
+.form-row select:focus {
+  border-color: #2563eb;
+}
+
+/* ===== Buttons ===== */
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+}
+.btn-save {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-save:hover {
+  background-color: #1d4ed8;
+}
+.btn-cancel {
+  background-color: #e5e7eb;
+  color: #1e293b;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.btn-cancel:hover {
+  background-color: #d1d5db;
+}
+</style>
+
+<!-- ===== Live Preview Script ===== -->
+<script>
+document.getElementById("photoInput").addEventListener("change", function(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById("photoPreview").src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+});
+</script>

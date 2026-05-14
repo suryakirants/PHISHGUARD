@@ -1,0 +1,244 @@
+{% include 'adminheader.html' %}
+
+<main class="dashboard-container">
+  <h2 class="dashboard-title">Admin Home</h2>
+
+  <!-- 🔹 1️⃣ RECENT HONEYPOT LOGINS TABLE -->
+  <div class="recent-logins-card">
+    <h4><i class="fa-solid fa-bug"></i> Recent Honeypot Logins</h4>
+    {% if recent_logins %}
+    <table class="recent-logins-table">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Username</th>
+          <th>Name</th>
+          <th>Date & Time</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent_logins %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r.username }}</td>
+          <td>{{ r.fname }} {{ r.lname }}</td>
+          <td>{{ r.date_time_activity }}</td>
+          <td>{{ r.details }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="no-logins">No recent honeypot logins.</p>
+    {% endif %}
+  </div>
+
+  <!-- 🔹 2️⃣ CHARTS SIDE BY SIDE -->
+  <div class="charts-row">
+    <div class="chart-box">
+      <h4>User Distribution</h4>
+      <canvas id="userChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <h4>Feedback Overview</h4>
+      <canvas id="feedbackChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Hidden Data -->
+  <div id="dashboardData"
+       data-genuine="{{ genuine_count }}"
+       data-honeypot="{{ honeypot_count }}"
+       data-feedback-total="{{ total_feedback }}"
+       data-feedback-replied="{{ replied }}"
+       data-feedback-notreplied="{{ not_replied }}">
+  </div>
+</main>
+
+<!-- ========== JS FOR CHARTS ========== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const el = document.getElementById('dashboardData');
+  const data = {
+    genuine: parseInt(el.dataset.genuine),
+    honeypot: parseInt(el.dataset.honeypot),
+    feedback: {
+      total: parseInt(el.dataset.feedbackTotal),
+      replied: parseInt(el.dataset.feedbackReplied),
+      notReplied: parseInt(el.dataset.feedbackNotreplied)
+    }
+  };
+
+  // 🎨 Flat Blue Shades
+  const darkBlue = "#1e3a8a";
+  const mediumBlue = "#2563eb";
+  const lightBlue = "#60a5fa";
+
+  // 🟢 User Distribution (Flat Blues)
+  new Chart(document.getElementById('userChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Genuine Users', 'Honeypots'],
+      datasets: [{
+        data: [data.genuine, data.honeypot],
+        backgroundColor: [mediumBlue, lightBlue],
+        borderColor: "#ffffff",
+        borderWidth: 2,
+        hoverOffset: 20
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { 
+          position: 'bottom', 
+          labels: { color: '#1e3a8a', font: { size: 14 } }
+        }
+      },
+      animation: { duration: 1500, easing: 'easeOutCubic' },
+      cutout: '65%'
+    }
+  });
+
+  // 🟣 Feedback Overview (Flat Blues)
+  new Chart(document.getElementById('feedbackChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Total', 'Replied', 'Not Replied'],
+      datasets: [{
+        data: [data.feedback.total, data.feedback.replied, data.feedback.notReplied],
+        backgroundColor: [darkBlue, mediumBlue, lightBlue],
+        borderColor: "#1e3a8a",
+        borderWidth: 1.5,
+        borderRadius: 12
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#334155', font: { size: 13 } },
+          grid: { color: '#e2e8f0' }
+        },
+        x: {
+          ticks: { color: '#334155', font: { size: 13 } },
+          grid: { display: false }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#1e3a8a', titleColor: '#fff', bodyColor: '#f8fafc' }
+      },
+      animation: { duration: 1500, easing: 'easeOutCubic' }
+    }
+  });
+</script>
+
+<!-- ========== CSS ========== -->
+<style>
+  body {
+    background: #ffffff;
+    color: #1e293b;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .dashboard-container {
+    padding: 40px;
+  }
+
+  .dashboard-title {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #000000;
+    margin-bottom: 40px;
+  }
+
+  /* Table Section */
+  .recent-logins-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 25px 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 40px;
+  }
+
+  .recent-logins-card h4 {
+    color: #000000;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .recent-logins-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+
+  .recent-logins-table th, .recent-logins-table td {
+    border: 1px solid #e2e8f0;
+    padding: 10px;
+  }
+
+  .recent-logins-table th {
+    background-color: #334155;
+    color: white;
+  }
+
+  .recent-logins-table tr:nth-child(even) {
+    background: #f1f5f9;
+  }
+
+  .no-logins {
+    color: #64748b;
+    font-style: italic;
+  }
+
+  /* Charts Row */
+  .charts-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 25px;
+    flex-wrap: wrap;
+  }
+
+  .chart-box {
+    flex: 1;
+    min-width: 450px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    padding: 25px;
+    transition: 0.3s;
+  }
+
+  .chart-box:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(30,58,138,0.15);
+  }
+
+  .chart-box h4 {
+    text-align: center;
+    color: #000000;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  canvas {
+    width: 100% !important;
+    height: 420px !important;
+  }
+
+  @media (max-width: 900px) {
+    .charts-row {
+      flex-direction: column;
+    }
+    .chart-box {
+      width: 100%;
+    }
+  }
+</style>

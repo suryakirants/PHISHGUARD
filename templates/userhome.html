@@ -1,0 +1,241 @@
+{% include 'userheader.html' %}
+
+<main>
+  <section class="profile-card">
+    <div class="card">
+      
+
+      <!-- Card Body -->
+      <div class="card-body">
+        <!-- Left: Profile Photo -->
+        <div class="profile-photo">
+          <img src="{{ url_for('static', filename='uploads/' + user.photo) }}" alt="Profile Photo">
+        </div>
+
+        <!-- Right: User Info -->
+        <div class="profile-info">
+        <p style="font-size: 2rem; font-weight: 800; color: #000000; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+  {{ username }}
+</p>
+
+
+
+         
+
+          <p><strong>Name:</strong> {{ user.fname }} {{ user.lname }}</p>
+          <p><strong>Email:</strong> {{ user.email }}</p>
+          <p><strong>Phone:</strong> {{ user.phone }}</p>
+          <p><strong>Gender:</strong> {{ user.gender }}</p>
+          <p><strong>DOB:</strong> {{ user.dob }}</p>
+
+          <!-- Bottom-right Actions -->
+          <div class="profile-actions">
+            <a href="{{ url_for('user.edit_profile') }}" class="btn edit-btn">
+              <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+            </a>
+            <a href="{{ url_for('user.change_password') }}" class="btn pass-btn">
+              <i class="fa-solid fa-lock"></i> Change Password
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== STYLING ===== -->
+<style>
+  main {
+    padding: 40px;
+    background-color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* Profile Card */
+  .profile-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 40px;
+    padding: 30px 40px;
+    position: relative;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-header h2 {
+    font-size: 1.6rem;
+    color: #1e293b;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .add-btn {
+    background-color: #2563eb;
+    color: #fff;
+    border-radius: 50%;
+    padding: 11px 14px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: 0.2s ease-in-out;
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+  }
+
+  .add-btn:hover {
+    background-color: #1d4ed8;
+    transform: scale(1.1);
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.6);
+  }
+
+  .card-body {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 30px;
+  }
+
+  /* Profile Photo (Left) */
+  .profile-photo {
+    flex: 0 0 180px;
+    text-align: center;
+  }
+
+  .profile-photo img {
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    object-fit: cover;
+   
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+    transition: transform 0.3s ease;
+  }
+
+  .profile-photo img:hover {
+    transform: scale(1.05);
+  }
+
+  /* Profile Info (Right) */
+  .profile-info {
+    flex: 1;
+    padding-left: 40px;
+    color: #334155;
+  }
+
+  .username {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.5px;
+    text-transform: capitalize;
+  }
+
+  .divider {
+    margin: 8px 0 15px;
+    border: 0;
+    border-top: 1px solid #cbd5e1;
+    width: 70%;
+  }
+
+  .profile-info p {
+    font-size: 1rem;
+    margin: 10px 0;
+    color: #1e293b;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .profile-info strong {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  /* Buttons */
+  .profile-actions {
+    margin-top: 25px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .btn {
+    background-color: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 20px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: 0.2s;
+    font-weight: 500;
+    box-shadow: 0 0 6px rgba(37, 99, 235, 0.3);
+  }
+
+  .btn i {
+    margin-right: 6px;
+  }
+
+  .btn:hover {
+    background-color: #1d4ed8;
+    transform: scale(1.03);
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
+  }
+
+  /* Posts Section */
+  .posts-section h2 {
+    color: #1e293b;
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 25px;
+  }
+
+  .post-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    padding: 15px;
+    text-align: center;
+    transition: transform 0.2s ease;
+  }
+
+  .post-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .post-card img {
+    width: 100%;
+    height: 180px;
+    border-radius: 10px;
+    object-fit: cover;
+    margin-bottom: 12px;
+  }
+
+  .post-card h3 {
+    color: #1e293b;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .post-card p {
+    color: #475569;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+
+  .post-card small {
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+</style>
+
+
